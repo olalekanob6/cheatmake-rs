@@ -123,16 +123,15 @@ fn parse_args() -> Args {
             "-o" | "--out" => a.out = it.next().unwrap_or_else(|| die("falta la ruta tras -o")).into(),
             "--cell" => {
                 let v = it.next().unwrap_or_else(|| die("falta WxH tras --cell"));
-                let p: Vec<f64> = v.split('x').filter_map(|s| s.parse().ok()).collect();
-                if p.len() == 2 {
-                    a.cell_w = p[0] * 10.0;
-                    a.cell_h = p[1] * 10.0;
-                } else {
-                    die("formato de --cell: 5x6");
+                let p: Vec<f64> = v.split('x').map(|s| s.parse().unwrap_or(f64::NAN)).collect();
+                if p.len() != 2 || p.iter().any(|n| !n.is_finite() || *n <= 0.0) {
+                    die("formato inválido para --cell; usa dimensiones positivas, por ejemplo 5x6");
                 }
+                a.cell_w = p[0] * 10.0;
+                a.cell_h = p[1] * 10.0;
             }
-            "--margin" => a.margin = it.next().unwrap_or_else(|| die("falta el valor tras --margin")).parse().unwrap_or(10.0),
-            "--min-pt" => a.min_pt = it.next().unwrap_or_else(|| die("falta el valor tras --min-pt")).parse().unwrap_or(4.0),
+            "--margin" => a.margin = it.next().unwrap_or_else(|| die("falta el valor tras --margin")).parse().unwrap_or_else(|_| die("--margin debe ser un número entre 0 y 148.5")),
+            "--min-pt" => a.min_pt = it.next().unwrap_or_else(|| die("falta el valor tras --min-pt")).parse().unwrap_or_else(|_| die("--min-pt debe ser un número mayor que 0 y menor o igual a 20")),
             "--no-title" => a.title = false,
             "-h" | "--help" => {
                 println!(
@@ -150,6 +149,15 @@ fn parse_args() -> Args {
     }
     if a.input.as_os_str().is_empty() {
         die("falta el archivo de entrada. Ej: cheatmaker-rs temas.txt");
+    }
+    if !a.margin.is_finite() || !(0.0..=148.5).contains(&a.margin) {
+        die("--margin debe estar entre 0 y 148.5 mm");
+    }
+    if !a.min_pt.is_finite() || a.min_pt <= 0.0 || a.min_pt > MAX_PT {
+        die("--min-pt debe ser mayor que 0 y menor o igual a 20");
+    }
+    if a.cell_w + 2.0 * a.margin > 210.0 || a.cell_h + 2.0 * a.margin > 297.0 {
+        die("la celda y sus márgenes deben caber dentro de la hoja A4");
     }
     a
 }

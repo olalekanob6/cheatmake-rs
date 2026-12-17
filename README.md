@@ -1,27 +1,56 @@
 # cheatmaker-rs
 
-**Convierte tus apuntes en chuletas listas para recortar.** Genera una hoja A4 en PDF con una cuadrícula de celdas (por defecto **5×6 cm**) y calcula automáticamente, celda a celda, **el mayor tamaño de letra que cabe** en cada una.
+Convierte apuntes en chuletas listas para recortar. Genera un PDF A4 con una cuadrícula de celdas y calcula el mayor tamaño de letra que cabe en cada tema.
 
-```
-✅ 4 temas → 1 hoja(s) A4 · 3×4 = 12 celdas/hoja (5×6 cm)
-Letra exacta por celda: 8.4–9.7 pt (búsqueda binaria)
-PDF: chuletas.pdf
-```
+## Requisitos
 
-## ¿Por qué?
+- Rust y Cargo (edición 2021).
+- Fuentes DejaVu Sans y DejaVu Sans Bold.
 
-Una chuleta útil maximiza el texto que cabe en un trocito de papel. Ajustar la fuente a mano en un editor es un tormento; `cheatmaker-rs` lo hace solo y con precisión real: **mide el texto con las métricas del propio TTF** (via [`ab_glyph`]) y luego **incrusta esa misma fuente en el PDF** (via [`printpdf`]), así que el tamaño calculado es exactamente el que sale impreso. Nada de "a ojo".
+## Instalación en Arch Linux
 
-## Instalación
+### Desde el código
 
-Requiere Rust (https://rustup.rs) y las fuentes DejaVu (habitual en casi todas las distros):
+Instala las dependencias y compila el ejecutable:
 
 ```bash
-# Debian/Ubuntu
-sudo apt install libfontconfig1-dev fonts-dejavu-core   # solo si faltan las fuentes
-
-cargo install --path .    # o: cargo build --release
+sudo pacman -S --needed rust dejavu-fonts
+git clone https://github.com/olalekanob6/cheatmaker-rs.git
+cd cheatmaker-rs
+cargo build --release
+./target/release/cheatmaker-rs --help
 ```
+
+Para instalarlo en `~/.cargo/bin`:
+
+```bash
+cargo install --path .
+```
+
+Asegúrate de que `~/.cargo/bin` esté en tu `PATH`.
+
+### Como paquete local de Arch
+
+El repositorio incluye un `PKGBUILD` para crear e instalar un paquete con `makepkg`:
+
+```bash
+git clone https://github.com/olalekanob6/cheatmaker-rs.git
+cd cheatmaker-rs
+makepkg -si
+```
+
+`makepkg -si` compila el paquete y pide instalarlo con `pacman`. Para actualizarlo, descarga los cambios del repositorio y ejecuta de nuevo `makepkg -si`.
+
+## Compilar desde el código en otras distribuciones
+
+Instala Rust con [rustup](https://rustup.rs/) y las fuentes DejaVu con el gestor de paquetes de tu distribución. Después, desde la raíz del proyecto:
+
+```bash
+cargo build --release
+./target/release/cheatmaker-rs temas.txt -o chuletas.pdf
+```
+
+También puedes instalarlo para tu usuario con `cargo install --path .`.
 
 ## Uso
 
@@ -29,50 +58,48 @@ cargo install --path .    # o: cargo build --release
 cheatmaker-rs temas.txt -o chuletas.pdf
 ```
 
-El archivo de entrada separa cada tema con una línea que contenga solo `---`. La **primera línea de cada tema se usa como título** (en negrita, con separación) y el resto es el cuerpo:
+Separa los temas con una línea que contenga solo `---`. La primera línea de cada tema se usa como título en negrita; el resto es el cuerpo.
 
 ```text
 TEMA 1 · Fotosíntesis
 La fotosíntesis convierte CO2 + H2O en glucosa y O2 usando energía luminosa.
-Fase lumínica (tilacoides): fotolisis del agua, fotofosforilación.
-...
+Fase lumínica (tilacoides): fotólisis del agua y fotofosforilación.
 ---
 TEMA 2 · Leyes de Newton
-1ª Ley (inercia): un cuerpo mantiene su estado si la fuerza neta es cero.
-...
+Primera ley (inercia): un cuerpo mantiene su estado si la fuerza neta es cero.
 ```
 
 ### Opciones
 
-| Opción | Por defecto | Descripción |
-|---|---|---|
-| `-o, --out <fichero>` | `chuletas.pdf` | PDF de salida |
-| `--cell <WxH>` | `5x6` | Tamaño de celda en **cm** |
-| `--margin <mm>` | `10` | Margen de la hoja A4 |
-| `--min-pt <pt>` | `4` | Tamaño mínimo de letra; si un tema no cabe ni así, se trunca por abajo |
-| `--no-title` | — | No tratar la primera línea como título |
-| `-h, --help` | — | Ayuda |
+| Opción | Valor predeterminado | Descripción |
+|---|---:|---|
+| `-o`, `--out <archivo>` | `chuletas.pdf` | Ruta del PDF de salida. |
+| `--cell <ancho>x<alto>` | `5x6` | Tamaño de celda en centímetros. |
+| `--margin <mm>` | `10` | Margen de la hoja A4 en milímetros. |
+| `--min-pt <pt>` | `4` | Tamaño mínimo de letra. |
+| `--no-title` | — | Usa todo el tema como cuerpo, sin título separado. |
+| `-h`, `--help` | — | Muestra la ayuda. |
 
 Ejemplos:
 
 ```bash
-# Chuletas más grandes: 8×5 cm, sin margen
+# Celdas de 8 × 5 cm, sin margen
 cheatmaker-rs temas.txt --cell 8x5 --margin 0
 
-# Letra mínima más generosa para que siempre sea legible
-cheatmaker-rs temas.txt --min-pt 6
+# No reservar la primera línea como título
+cheatmaker-rs temas.txt --no-title
+
+# Especificar un tamaño mínimo de letra mayor
+cheatmaker-rs temas.txt --min-pt 6 -o salida.pdf
 ```
 
-Con celdas de 5×6 cm y margen de 10 mm salen **12 chuletas por hoja** (3×4). Si hay más temas que celdas, se generan hojas adicionales automáticamente.
+Con celdas de 5 × 6 cm y margen de 10 mm caben 12 temas por hoja A4 (3 × 4). Si hay más temas, se crean hojas adicionales.
 
-## Cómo funciona (la parte interesante)
+## Cómo funciona
 
-1. **Divide** el archivo en temas (`---`).
-2. Para cada tema hace una **búsqueda binaria** del tamaño de letra: prueba un punto (pt), parte el texto en líneas con medición real de anchos de glifo (greedy word-wrap respeta tus saltos de línea), suma las alturas de línea y comprueba si cabe en la celda. Si cabe sube, si no baja. ~24 iteraciones, precisión de 0.1 pt.
-3. Coloca cada tema en su celda: título en **DejaVu Sans Bold**, cuerpo en DejaVu Sans, borde punteado gris para recortar y numeración de celda.
-4. Escribe el PDF A4 con las fuentes TTF incrustadas (Type0/Identity-H, texto seleccionable y buscable).
-
-> Un detalle que costó sangre: intercalar operaciones de dibujo dentro de un bloque de texto `BT…ET` es ilegal en PDF y los visores se callan la boca omitiendo el texto. Cada línea va en su propia sección de texto.
+1. Divide el archivo en temas usando `---`.
+2. Ajusta el tamaño de letra con una búsqueda binaria y mide los glifos de DejaVu Sans.
+3. Dibuja títulos, texto y líneas de corte en el PDF, incrustando las fuentes para conservar el diseño.
 
 ## Licencia
 
