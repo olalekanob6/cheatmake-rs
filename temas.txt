@@ -1,0 +1,25 @@
+TEMA 1 · Fotosíntesis
+La fotosíntesis convierte CO2 + H2O en glucosa (C6H12O6) y O2 usando energía luminosa.
+Fase lumínica (tilacoides): fotolisis del agua, fotofosforilación.
+Ciclo de Calvin (estroma): fijación de CO2 por RuBisCO, reducción y regeneración de RuBP.
+Factores limitantes: intensidad lumínica, concentración de CO2, temperatura.
+Ecuación: 6CO2 + 6H2O -> C6H12O6 + 6O2
+---
+TEMA 2 · Leyes de Newton
+1ª Ley (inercia): un cuerpo mantiene su estado de reposo o MRU si la fuerza neta es cero.
+2ª Ley: F = m·a. La aceleración es proporcional a la fuerza neta e inversa a la masa.
+3ª Ley: acción y reacción, fuerzas iguales y opuestas en cuerpos distintos.
+Peso: P = m·g (g = 9,8 m/s²). Rozamiento: Fr = µ·N.
+---
+TEMA 3 · Revolución Industrial
+Inicio: GB, s. XVIII (1760-1840). Causas: revolución agrícola, capitalismo comercial, carbón y hierro.
+Invenciones clave: máquina de vapor (Watt), telar mecánico, ferrocarril (Stephenson, 1825).
+Consecuencias: urbanización, clase obrera, sindicatos, cambios sociales (Ludismo, Cartismo).
+2ª Revolución (1870-1914): acero, electricidad, química, petróleo.
+---
+TEMA 4 · Teorema de Pitágoras
+En un triángulo rectángulo: hipotenusa² = cateto² + cateto².
+Ejemplo: catetos 3 y 4 -> hipotenusa 5 (3-4-5).
+Ternas pitagóricas: 5-12-13, 8-15-17, 7-24-25.
+Recíproco: si a²+b²=c² entonces el triángulo es rectángulo.
+Aplicaciones: diagonales, distancias, navegación.
