@@ -8,7 +8,7 @@ url="https://github.com/olalekanob6/cheatmaker-rs"
 license=(MIT)
 depends=(gcc-libs dejavu-fonts)
 makedepends=(cargo rust)
-source=("$pkgname::git+$url.git#commit=a07ce5198d5a77a77972a825481d83f8a83d6f90")
+source=("$pkgname::git+$url.git#commit=732473b")
 sha256sums=(SKIP)
 
 build() {
