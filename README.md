@@ -15,8 +15,8 @@ Instala las dependencias y compila el ejecutable:
 
 ```bash
 sudo pacman -S --needed rust dejavu-fonts
-git clone https://github.com/olalekanob6/cheatmaker-rs.git
-cd cheatmaker-rs
+git clone https://github.com/olalekanob6/cheatmake-rs.git
+cd cheatmake-rs
 cargo build --release
 ./target/release/cheatmaker-rs --help
 ```
@@ -34,8 +34,8 @@ Asegúrate de que `~/.cargo/bin` esté en tu `PATH`.
 El repositorio incluye un `PKGBUILD` para crear e instalar un paquete con `makepkg`:
 
 ```bash
-git clone https://github.com/olalekanob6/cheatmaker-rs.git
-cd cheatmaker-rs
+git clone https://github.com/olalekanob6/cheatmake-rs.git
+cd cheatmake-rs
 makepkg -si
 ```
 
